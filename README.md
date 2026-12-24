@@ -182,6 +182,7 @@ La escribe el instalador; para cambiarla, vuelve a ejecutar `sudo ./install.sh` 
 - **WAF básico, no ModSecurity/Coraza.** Corta escáneres y explotación automatizada con pocos falsos positivos; no sustituye a un WAF con reglas OWASP CRS.
 - **Comodines `*.dominio`** necesitan validación DNS-01: súbelos como certificado propio.
 - **Analíticas:** se calculan leyendo los logs en cada consulta. Van bien hasta varios cientos de MB por rango; con más volumen la consulta se corta y lo indica.
+- **Retención de logs y analíticas: 30 días como máximo.** Se rota cada día y lo más antiguo se borra solo (`/etc/logrotate.d/nginx-panel`, que reescribe el instalador). La auditoría del panel no caduca.
 - Sin GeoIP en esta versión.
 - **Plataforma soportada: Debian 13.** Probado contra nginx 1.26 real (la versión de Debian 13) con 115 comprobaciones de extremo a extremo: formularios → config generada → `nginx -t` → tráfico real con curl.
 

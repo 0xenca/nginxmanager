@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Ficheros de log{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Ficheros de log</h1><p>Incluye los rotados (logrotate diario, 30 días). Los .gz se descargan comprimidos.</p></div></div>
+<div class="head"><div><h1>Ficheros de log</h1><p>Incluye los rotados (uno por día; a los 30 días se borran). Los .gz se descargan comprimidos.</p></div></div>
 <div class="card table-wrap">
 {% if files %}
 <table><tr><th>Fichero</th><th class="num">Tamaño</th><th>Última escritura</th><th></th></tr>
