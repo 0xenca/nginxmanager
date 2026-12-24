@@ -1,2 +1,3 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Siempre LF, también al clonar en Windows: con CRLF, install.sh falla en Linux
+# ("set: pipefail: invalid option name").
+* text=auto eol=lf
