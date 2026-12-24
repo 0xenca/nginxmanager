@@ -4,7 +4,7 @@
 <div class="head">
   {% set gsel = groups|selectattr('id', 'equalto', (args.group|int if args.group and args.group != '0' else -1))|first %}
   <div><h1>Analíticas{% if gsel %} · {{ gsel.name }}{% elif args.group == '0' %} · sin grupo{% endif %}{% if args.host %} · <span class="mono">{{ args.host }}</span>{% endif %}</h1>
-  <p>{{ a.from|dt }} → {{ a.to|dt }}{% if a.truncated %} · <span class="tag warn">análisis parcial (demasiado volumen)</span>{% endif %}</p></div>
+  <p>{{ a.from|dt }} → {{ a.to|dt }}{% if a.failed %} · <span class="tag warn">analíticas no disponibles ahora mismo (journalctl -u nginx-panel)</span>{% elif a.pending %} · <span class="tag warn">datos parciales: quedan {{ human_bytes(a.pending) }} de logs por procesar</span>{% endif %}</p></div>
 </div>
 <form class="card filters" method="get">
   <div><label>Periodo</label><select name="range">{% for k, lbl in [('1h','1 hora'),('6h','6 horas'),('24h','24 horas'),('7d','7 días'),('30d','30 días')] %}<option value="{{ k }}" {{ 'selected' if (args.range or '24h') == k }}>{{ lbl }}</option>{% endfor %}</select></div>
