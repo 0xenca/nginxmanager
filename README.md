@@ -181,7 +181,8 @@ La escribe el instalador; para cambiarla, vuelve a ejecutar `sudo ./install.sh` 
 - **El diagnóstico se hace desde el propio servidor.** La prueba «vía DNS» se acerca a lo que ve un cliente, pero no sustituye a una comprobación desde fuera de tu red (NAT loopback, CGNAT, firewall del ISP).
 - **WAF básico, no ModSecurity/Coraza.** Corta escáneres y explotación automatizada con pocos falsos positivos; no sustituye a un WAF con reglas OWASP CRS.
 - **Comodines `*.dominio`** necesitan validación DNS-01: súbelos como certificado propio.
-- **Analíticas:** se calculan leyendo los logs en cada consulta. Van bien hasta varios cientos de MB por rango; con más volumen la consulta se corta y lo indica.
+- **Analíticas:** cada línea del log se procesa una sola vez, en segundo plano, y las consultas usan esos resúmenes (`/var/lib/nginx-panel/stats.db`; si lo borras, se reconstruye desde los logs). La primera vez, con mucho histórico, tarda unos minutos y el panel indica cuánto queda.
+- **Retención de logs y analíticas: 30 días como máximo.** Se rota cada día y lo más antiguo se borra solo (`/etc/logrotate.d/nginx-panel`, que reescribe el instalador). La auditoría del panel no caduca.
 - Sin GeoIP en esta versión.
 - **Plataforma soportada: Debian 13.** Probado contra nginx 1.26 real (la versión de Debian 13) con 115 comprobaciones de extremo a extremo: formularios → config generada → `nginx -t` → tráfico real con curl.
 
@@ -198,7 +199,8 @@ nginxpanel/
   forms.py              formularios declarativos + validadores anti-inyección
   certs.py              Let's Encrypt / PEM / autofirmados
   checks.py             diagnóstico de hosts por capas
-  logs.py               filtrado, exportación y analíticas
+  logs.py               filtrado y exportación de logs
+  stats.py              analíticas precalculadas
   auth.py               sesiones, permisos, CSRF, TOTP, bloqueo
   jobs.py               tareas en segundo plano (apt, certbot)
   templates/nginx/*.j2  plantillas de configuración nginx

@@ -8,7 +8,8 @@ from urllib.parse import urlparse
 from flask import (Blueprint, Response, abort, current_app, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, stream_with_context, url_for)
 
-from . import auth, certs as certmod, checks, config, db, forms, jobs, logs, nginx
+from . import (auth, certs as certmod, checks, config, db, forms, jobs, logs, nginx,
+               stats as statsmod)
 from .auth import admin_required, can, log, login_required, require
 
 bp = Blueprint("main", __name__)
@@ -162,7 +163,7 @@ def dashboard():
     hosts = db.list_entities("hosts")
     cert_list = db.list_entities("certs")
     expiring = [c for c in cert_list if certmod.days_left(c) is not None and certmod.days_left(c) < 21]
-    stats = logs.analytics("24h") if can("logs") else None
+    stats = statsmod.analytics("24h") if can("logs") else None
     return render_template(
         "dashboard.html", env=env, running=nginx.nginx_running(), stub=nginx.stub_status(),
         counts={"hosts": len(hosts), "enabled": sum(1 for h in hosts if h.get("enabled", True)),
@@ -815,7 +816,7 @@ def block_ip():
 @require("logs")
 def analytics():
     rng = request.args.get("range", "24h")
-    data = logs.analytics(rng, request.args.get("host", "").strip(),
+    data = statsmod.analytics(rng, request.args.get("host", "").strip(),
                           request.args.get("from"), request.args.get("to"),
                           hids=group_hids(request.args.get("group")))
     hosts = sorted({d for h in db.list_entities("hosts") for d in h["domains"]})

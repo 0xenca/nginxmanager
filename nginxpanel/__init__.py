@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from flask import Flask, abort, g, request, session
 
-from . import auth, config, logs
+from . import auth, config, logs, stats
 from .db import close_db, init_db
 
 
@@ -107,4 +107,5 @@ def create_app():
 
     from .views import bp
     app.register_blueprint(bp)
+    stats.start_worker()
     return app

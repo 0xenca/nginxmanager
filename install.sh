@@ -380,12 +380,16 @@ Restart=on-failure
 RestartSec=60
 DROPIN
 
+# Retención: 30 días como máximo (el log actual + 29 rotados, uno por día).
+# ifempty: se rota también sin tráfico; si no, "rotate" contaría días con visitas y no
+# días reales. maxage: borra por antigüedad lo que quedara de versiones anteriores.
 cat > /etc/logrotate.d/nginx-panel <<ROT
 /var/log/nginx/panel/*.log {
     daily
-    rotate 30
+    rotate 29
+    maxage 29
     missingok
-    notifempty
+    ifempty
     compress
     delaycompress
     sharedscripts
